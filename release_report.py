@@ -1,5 +1,6 @@
 import httpx
-from csv
+import  csv
+from datetime import datetime  
 
 def parse_line(line):
     owner, repo = line.strip().split("/")
@@ -38,22 +39,41 @@ def fetch(parsed_list):
     return data
         
 
-def transform(data_list):
+def transform(data_list, date):
 
-    # return {"tag_name": data_list[0]["tag_name"],
-    #         "name": data_list[0]["name"]
-    #         "published": }
-    pass
+    t_dict = {}
+
+    for data in data_list:
+
+        t_dict["tag_name"] = data["tag_name"]
+        
+        if data["name"] == None:
+            t_dict["name"] = data["tag_name"]
+        else:
+            t_dict["name"] = data["name"]
+
+        dt = datetime.fromisoformat(data["published_at"]).date()
+        dt_date = datetime.fromisoformat(date).date()
+       
+        
+        formatted_date = dt.strftime("%Y-%m-%d")
+       
+        t_dict["published"] = formatted_date
+        t_dict["prerelease"] = data["prerelease"]
+        t_dict["age_days"] = dt - dt_date
+
+    return t_dict
+    
 
 def csv_write():
-    pass
-
+    fieldnames = ["repo", "tag", "name", "published", "prerelease", "age_days"]
+    
 
 
 def main():
     parsed_list = parser("repos.txt")
     fetched_list = fetch(parsed_list)
-    print(fetched_list[0]["tag_name"])
+    print(transform(fetched_list, "2026-12-22"))
 
 if __name__ == "__main__":
     main()
