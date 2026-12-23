@@ -1,6 +1,9 @@
 import httpx
 import  csv
 from datetime import datetime  
+from pathlib import Path
+
+path = f"{Path(__file__).resolve().parent}/releases.csv"
 
 def parse_line(line:str) -> dict[str, str]:
     owner, repo = line.strip().split("/")
@@ -25,7 +28,7 @@ def parser(txt:str) -> list[dict[str, str]]:
 
 
 
-def fetch(parsed_list: list[dict[str, str]]) -> list[dict[]]:
+def fetch(parsed_list: list[dict[str, str]]):
     data_list = []
     try:
         for item in parsed_list:
@@ -42,7 +45,7 @@ def fetch(parsed_list: list[dict[str, str]]) -> list[dict[]]:
     return data_list
         
 
-def transform(data_list: list[dict[]], date):
+def transform(data_list, date):
 
     t_dict_list = []
 
@@ -53,7 +56,9 @@ def transform(data_list: list[dict[]], date):
 
             if data["draft"] == False:
 
-                t_dict["tag_name"] = data["tag_name"]
+                t_dict["repo"] = data["id"]
+
+                t_dict["tag"] = data["tag_name"]
                 
                 if data["name"] == None or data["name"] == "":
                     t_dict["name"] = data["tag_name"]
@@ -79,9 +84,26 @@ def transform(data_list: list[dict[]], date):
 
     
 
-def csv_write():
+def csv_write(transformed_list) -> None:
     fieldnames = ["repo", "tag", "name", "published", "prerelease", "age_days"]
-    dict_list = []
+
+    try:
+        with open(path, mode="w", newline="") as release_csv:
+            writer = csv.DictWriter(release_csv, fieldnames=fieldnames)
+            writer.writeheader()
+
+            for releases in transformed_list:
+                writer.writerow(releases)
+
+    except FileNotFoundError:
+        print(f"Error: The directory path for '{path}' is invalid or could not be found")
+
+    except (ValueError, TypeError) as e:
+        print(f"Data structure error (check dictionary keys and row types): {e}")
+    
+    except OSError as e:
+        print(f"Operating System Error: {e}")
+
 
     
 
@@ -93,7 +115,11 @@ def main():
     
     fetched_list = fetch(parsed_list)
 
-    print(transform(fetched_list, "2026-12-22"))
+    transformed_list = transform(fetched_list, "2026-12-22")
+
+    csv_write(transformed_list)
+
+
 
 if __name__ == "__main__":
     main()
