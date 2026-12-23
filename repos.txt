@@ -1,0 +1,4 @@
+# libraries I use
+pallets/flask
+encode/httpx
+pytest-dev/pytest
