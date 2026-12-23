@@ -93,7 +93,7 @@ def main():
     
     fetched_list = fetch(parsed_list)
 
-    print(transformer(fetched_list, "2026-12-22"))
+    print(transform(fetched_list, "2026-12-22"))
 
 if __name__ == "__main__":
     main()
