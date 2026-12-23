@@ -2,14 +2,14 @@ import httpx
 import  csv
 from datetime import datetime  
 
-def parse_line(line):
+def parse_line(line:str) -> dict[str, str]:
     owner, repo = line.strip().split("/")
     return {
         "owner": owner,
         "repo": repo
     }
 
-def parser(txt):
+def parser(txt:str) -> list[dict[str, str]]:
     or_list = []
 
     with open(txt, mode="r") as t:
@@ -25,7 +25,7 @@ def parser(txt):
 
 
 
-def fetch(parsed_list):
+def fetch(parsed_list: list[dict[str, str]]) -> list[dict[]]:
     data_list = []
     try:
         for item in parsed_list:
@@ -42,7 +42,7 @@ def fetch(parsed_list):
     return data_list
         
 
-def transformer(data_list, date):
+def transform(data_list: list[dict[]], date):
 
     t_dict_list = []
 
@@ -77,9 +77,6 @@ def transformer(data_list, date):
 
     return t_dict_list
 
-def transfrom():
-
-    pass
     
 
 def csv_write():
